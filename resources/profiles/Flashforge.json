@@ -510,8 +510,32 @@
     {
       "name": "0.48mm Standard @FF G4 0.8 HF nozzle",
       "sub_path": "process/0.48mm Standard @FF G4 0.8 HF nozzle.json"
-    }
-  ],
+    },
+        {
+            "name": "0.16mm RODZ @FF AD5X",
+            "sub_path": "process/0.16mm RODZ @FF AD5X.json"
+        },
+        {
+            "name": "0.16mm RODZ Non-Planar @FF AD5X",
+            "sub_path": "process/0.16mm RODZ Non-Planar @FF AD5X.json"
+        },
+        {
+            "name": "0.12mm RODZ @FF AD5X 0.25 nozzle",
+            "sub_path": "process/0.12mm RODZ @FF AD5X 0.25 nozzle.json"
+        },
+        {
+            "name": "0.12mm RODZ Non-Planar @FF AD5X 0.25 nozzle",
+            "sub_path": "process/0.12mm RODZ Non-Planar @FF AD5X 0.25 nozzle.json"
+        },
+        {
+            "name": "0.30mm RODZ @FF AD5X 0.6 nozzle",
+            "sub_path": "process/0.30mm RODZ @FF AD5X 0.6 nozzle.json"
+        },
+        {
+            "name": "0.30mm RODZ Non-Planar @FF AD5X 0.6 nozzle",
+            "sub_path": "process/0.30mm RODZ Non-Planar @FF AD5X 0.6 nozzle.json"
+        }
+    ],
   "filament_list": [
     {
       "name": "fdm_filament_common",
@@ -2652,8 +2676,32 @@
     {
       "name": "Polymaker CoPA @FF G4 0.8 HF nozzle",
       "sub_path": "filament/Polymaker CoPA @FF G4 0.8 HF nozzle.json"
-    }
-  ],
+    },
+        {
+            "name": "RODZ PLA @FF AD5X",
+            "sub_path": "filament/RODZ PLA @FF AD5X.json"
+        },
+        {
+            "name": "RODZ PLA @FF AD5X 0.25 nozzle",
+            "sub_path": "filament/RODZ PLA @FF AD5X 0.25 nozzle.json"
+        },
+        {
+            "name": "RODZ PLA @FF AD5X 0.6 nozzle",
+            "sub_path": "filament/RODZ PLA @FF AD5X 0.6 nozzle.json"
+        },
+        {
+            "name": "RODZ PETG @FF AD5X",
+            "sub_path": "filament/RODZ PETG @FF AD5X.json"
+        },
+        {
+            "name": "RODZ PETG @FF AD5X 0.25 nozzle",
+            "sub_path": "filament/RODZ PETG @FF AD5X 0.25 nozzle.json"
+        },
+        {
+            "name": "RODZ PETG @FF AD5X 0.6 nozzle",
+            "sub_path": "filament/RODZ PETG @FF AD5X 0.6 nozzle.json"
+        }
+    ],
   "machine_list": [
     {
       "name": "fdm_machine_common",

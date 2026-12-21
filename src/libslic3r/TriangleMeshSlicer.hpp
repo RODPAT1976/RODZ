@@ -8,6 +8,9 @@
 
 namespace Slic3r {
 
+class NonPlanarField; // RODZ, NonPlanar.hpp
+
+
 struct MeshSlicingParams
 {
     enum class SlicingMode : uint32_t {
@@ -44,6 +47,8 @@ struct MeshSlicingParamsEx : public MeshSlicingParams
     // Resolution for contour simplification, unscaled.
     // 0 = don't simplify.
     double        resolution { 0 };
+    // RODZ: when set, meshes are flattened with this field before slicing (non-planar top surfaces).
+    const NonPlanarField *nonplanar { nullptr };
 };
 
 // All the following slicing functions shall produce consistent results with the same mesh, same transformation matrix and slicing parameters.

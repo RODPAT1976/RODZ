@@ -739,6 +739,11 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, co
     bool have_make_overhang_printable = config->opt_bool("make_overhang_printable");
     toggle_line("make_overhang_printable_angle", have_make_overhang_printable);
     toggle_line("make_overhang_printable_hole_size", have_make_overhang_printable);
+
+    // RODZ: non-planar top surfaces
+    bool have_nonplanar = config->opt_bool("nonplanar_top");
+    for (auto el : { "nonplanar_max_angle", "nonplanar_max_height", "nonplanar_blend_depth" })
+        toggle_line(el, have_nonplanar);
     
     toggle_line("min_width_top_surface", config->opt_bool("only_one_wall_top") || ((config->opt_float("min_length_factor") > 0.5f) && have_arachne)); // 0.5 is default value
 

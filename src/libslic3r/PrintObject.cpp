@@ -964,7 +964,12 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "interlocking_beam_layer_count"
             || opt_key == "interlocking_depth"
             || opt_key == "interlocking_boundary_avoidance"
-            || opt_key == "interlocking_beam_width") {
+            || opt_key == "interlocking_beam_width"
+            // RODZ: non-planar top surfaces change the sliced (flattened) geometry
+            || opt_key == "nonplanar_top"
+            || opt_key == "nonplanar_max_angle"
+            || opt_key == "nonplanar_max_height"
+            || opt_key == "nonplanar_blend_depth") {
             steps.emplace_back(posSlice);
 		} else if (
                opt_key == "elefant_foot_compensation"
@@ -3225,7 +3230,33 @@ void PrintObject::update_slicing_parameters()
 {
     // Orca: updated function call for XYZ shrinkage compensation
     if (!m_slicing_params.valid) {
-          m_slicing_params = SlicingParameters::create_from_config(this->print()->config(), m_config, this->model_object()->max_z(),
+          double max_z = this->model_object()->max_z();
+          // RODZ: non-planar top surfaces. The object is sliced flattened, so it may be a little taller in flat space.
+          m_nonplanar.reset();
+          if (m_config.nonplanar_top.value && !this->print()->config().spiral_mode.value) {
+              std::vector<indexed_triangle_set> meshes;
+              const Transform3d trafo = this->trafo_centered();
+              for (const ModelVolume *v : this->model_object()->volumes)
+                  if (v->is_model_part())
+                      meshes.emplace_back(nonplanar_transformed(v->mesh().its, trafo * v->get_matrix()));
+              NonPlanarParams params;
+              params.max_angle_deg = m_config.nonplanar_max_angle.value;
+              params.max_height    = m_config.nonplanar_max_height.value;
+              params.blend_depth   = m_config.nonplanar_blend_depth.value;
+              std::string warning;
+              std::shared_ptr<NonPlanarField> field = NonPlanarField::build(meshes, params, &warning);
+              if (!warning.empty())
+                  BOOST_LOG_TRIVIAL(warning) << "RODZ " << this->model_object()->name << ": " << warning;
+              if (field) {
+                  for (const indexed_triangle_set &m : meshes)
+                      for (const stl_vertex &v : m.vertices)
+                          max_z = std::max(max_z, field->to_flat(v.x(), v.y(), v.z()));
+                  m_nonplanar = field;
+                  BOOST_LOG_TRIVIAL(info) << "RODZ non-planar " << this->model_object()->name << ": top " << field->top()
+                                          << " bends from " << field->z0() << " by " << field->curve() << " mm";
+              }
+          }
+          m_slicing_params = SlicingParameters::create_from_config(this->print()->config(), m_config, max_z,
                                                                    this->object_extruders(), this->print()->shrinkage_compensation());
       }
 }

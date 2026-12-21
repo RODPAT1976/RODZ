@@ -384,7 +384,7 @@ public:
 
 		// Based on Text
         memDc.SetFont(m_constant_text.based_on_font);
-        auto bs_version = wxString::Format("Based on PrusaSlicer and BambuStudio").ToStdString();
+        auto bs_version = wxString::Format("Based on Orca-Flashforge, OrcaSlicer, BambuStudio and PrusaSlicer").ToStdString();
         wxSize based_on_ext = memDc.GetTextExtent(bs_version);
         wxRect based_on_rect(
 			wxPoint(0, height - based_on_ext.GetHeight() * 2),
@@ -2009,6 +2009,28 @@ void GUI_App::init_flashnetwork()
     std::string appPathWithSep = appFileName.GetPathWithSep().ToUTF8().data();
 #ifdef _WIN32
     std::string flashNetworkDllPath = appPathWithSep + "FlashNetwork.dll";
+    // RODZ: the FlashForge network module is closed source and not part of RODZ. If it isn't next to RODZ,
+    // use the copy installed with Flash Studio / Orca-Flashforge so Wi-Fi sending can still work.
+    if (!boost::filesystem::exists(boost::filesystem::u8path(flashNetworkDllPath))) {
+        std::vector<std::string> roots;
+        for (const char *env : { "ProgramW6432", "ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA" })
+            if (const char *v = std::getenv(env)) roots.emplace_back(v);
+        bool found = false;
+        for (const std::string &root : roots) {
+            for (const char *dir : { "Flash Studio", "FlashStudio", "Orca-Flashforge", "Flashforge\\Flash Studio", "Programs\\Flash Studio" }) {
+                std::string candidate = root + "\\" + dir + "\\FlashNetwork.dll";
+                if (boost::filesystem::exists(boost::filesystem::u8path(candidate))) {
+                    BOOST_LOG_TRIVIAL(info) << "RODZ: using FlashForge network module from " << candidate;
+                    flashNetworkDllPath = candidate;
+                    found = true;
+                    break;
+                }
+            }
+            if (found) break;
+        }
+        if (!found)
+            BOOST_LOG_TRIVIAL(warning) << "RODZ: FlashForge network module not found; Wi-Fi sending is off. Install Flash Studio to enable it.";
+    }
 #elif __APPLE__
     std::string flashNetworkDllPath = appPathWithSep + "libFlashNetwork.dylib";
 #elif __LINUX__
@@ -5939,7 +5961,7 @@ int GUI_App::GetSingleChoiceIndex(const wxString& message,
 // select language from the list of installed languages
 bool GUI_App::select_language()
 {
-	wxArrayString translations = wxTranslations::Get()->GetAvailableTranslations(SLIC3R_APP_KEY);
+	wxArrayString translations = wxTranslations::Get()->GetAvailableTranslations("Orca-Flashforge");
     std::vector<const wxLanguageInfo*> language_infos;
     language_infos.emplace_back(wxLocale::GetLanguageInfo(wxLANGUAGE_ENGLISH));
     for (size_t i = 0; i < translations.GetCount(); ++ i) {
@@ -5988,7 +6010,7 @@ bool GUI_App::select_language()
             // Which language to save as the selected dictionary language?
             // 1) Hopefully the language set to wxTranslations by this->load_language(), but that API is weird and we don't want to rely on its
             //    stability in the future:
-            //    wxTranslations::Get()->GetBestTranslation(SLIC3R_APP_KEY, wxLANGUAGE_ENGLISH);
+            //    wxTranslations::Get()->GetBestTranslation("Orca-Flashforge", wxLANGUAGE_ENGLISH);
             // 2) Current locale language may not match the dictionary name, see GH issue #3901
             //    m_wxLocale->GetCanonicalName()
             // 3) new_language_info->CanonicalName is a safe bet. It points to a valid dictionary name.
@@ -6040,7 +6062,7 @@ bool GUI_App::load_language(wxString language, bool initial)
                     // There seems to be a support for that on Windows and OSX, while on Linuxes the code just returns wxLocale::GetSystemLanguage().
                     // The last parameter gets added to the list of detected dictionaries. This is a workaround
                     // for not having the English dictionary. Let's hope wxWidgets of various versions process this call the same way.
-                    wxString best_language = wxTranslations::Get()->GetBestTranslation(SLIC3R_APP_KEY, wxLANGUAGE_ENGLISH);
+                    wxString best_language = wxTranslations::Get()->GetBestTranslation("Orca-Flashforge", wxLANGUAGE_ENGLISH);
                     if (!best_language.IsEmpty()) {
                         m_language_info_best = wxLocale::FindLanguageInfo(best_language);
                         BOOST_LOG_TRIVIAL(info) << boost::format("Best translation language detected (may be different from user locales): %1%") %
@@ -6180,7 +6202,7 @@ bool GUI_App::load_language(wxString language, bool initial)
     // Override language at the active wxTranslations class (which is stored in the active m_wxLocale)
     // to load possibly different dictionary, for example, load Czech dictionary for Slovak language.
     wxTranslations::Get()->SetLanguage(language_dict);
-    m_wxLocale->AddCatalog(SLIC3R_APP_KEY);
+    m_wxLocale->AddCatalog("Orca-Flashforge"); // RODZ: translation files keep their original name
     m_imgui->set_language(into_u8(language_info->CanonicalName));
 
     //FIXME This is a temporary workaround, the correct solution is to switch to "C" locale during file import / export only.

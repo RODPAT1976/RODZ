@@ -1,3 +1,24 @@
+# RODZ
+
+RODZ is a personal build of [Orca-Flashforge / Flash Studio](https://github.com/FlashForge/Orca-Flashforge)
+(itself based on OrcaSlicer, Bambu Studio and PrusaSlicer), with its own branding and these additions:
+
+- **Non-planar top surfaces.** Tick *Non-planar top surfaces* in the print settings (Quality page) or per object.
+  The top layers bend to follow curved tops, so the nozzle rides up and down within a layer and curved tops come
+  out smooth instead of stepped. The bend is limited by a maximum slope and a maximum height change to keep the
+  print head clear; measure your print head before raising them. The G-code preview shows the bent layers.
+- **RODZ presets for the Flashforge AD5X:** PLA and PETG on the textured PEI plate, and print settings for the
+  0.25, 0.4 and 0.6 mm nozzles, each with a non-planar variant.
+- Settings are stored in their own folder (`%APPDATA%\RODZ` on Windows), separate from Flash Studio.
+
+Wi-Fi sending uses FlashForge's closed-source network module, which is not part of this source code.
+On Windows, RODZ uses the copy installed with Flash Studio if it finds one.
+
+Like the projects it is based on, RODZ is licensed under the GNU Affero General Public License v3 (see LICENSE.txt).
+Windows builds are made by the "Build RODZ for Windows" GitHub workflow in this repository.
+
+---
+
 # Orca-Flashforge
 Orca-Flashforge is an open source slicer for FDM printers.
 

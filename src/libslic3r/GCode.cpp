@@ -1855,6 +1855,24 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     
     m_writer.set_is_bbl_machine(is_bbl_printers);
 
+    // RODZ: non-planar top surfaces. Objects were sliced flattened; bend their G-code back as it is written.
+    {
+        std::vector<NonPlanarGCodeFilter::Entry> entries;
+        const Vec2f plate = m_writer.get_xy_offset();
+        for (const PrintObject *object : print.objects())
+            if (std::shared_ptr<const NonPlanarField> field = object->nonplanar_field())
+                for (const PrintInstance &inst : object->instances()) {
+                    const Vec2d shift = unscale(inst.shift);
+                    // layers are printed raised by the raft (and any Z offset) above the sliced coordinates
+                    const double oz = object->slicing_parameters().object_print_z_min + print.config().z_offset.value;
+                    entries.push_back({ field, shift.x() - plate.x(), shift.y() - plate.y(), oz });
+                }
+        if (!entries.empty()) {
+            BOOST_LOG_TRIVIAL(info) << "RODZ: bending G-code for " << entries.size() << " non-planar object instance(s)";
+            file.set_nonplanar(std::make_unique<NonPlanarGCodeFilter>(std::move(entries)));
+        }
+    }
+
     // How many times will be change_layer() called?
     // change_layer() in turn increments the progress bar status.
     m_layer_count = 0;
@@ -5065,6 +5083,13 @@ void GCode::GCodeOutputStream::close()
 void GCode::GCodeOutputStream::write(const char *what)
 {
     if (what != nullptr) {
+        if (m_nonplanar) {
+            // RODZ: non-planar top surfaces
+            std::string bent = m_nonplanar->process(what);
+            m_cache.push_back(bent);
+            m_processor.process_buffer(bent);
+            return;
+        }
         const char* gcode = what;
         // writes string to file
         //fwrite(gcode, 1, ::strlen(gcode), this->f);
@@ -5078,6 +5103,7 @@ void GCode::GCodeOutputStream::writeln(const std::string &what)
 {
     if (!what.empty()) {
         //this->write(what.back() == '\n' ? what : what + '\n');
+        if (m_nonplanar) { m_cache.push_back(m_nonplanar->process((what.back() == '\n' ? what : what + '\n').c_str())); return; }   // RODZ
         m_cache.push_back(what.back() == '\n' ? what : what + '\n');
     }
 }
@@ -5107,7 +5133,8 @@ void GCode::GCodeOutputStream::write_format(const char* format, ...)
     int res = ::vsnprintf(bufptr, buflen, format, args);
     if (res > 0){
         //this->write(bufptr);
-        m_cache.push_back(bufptr);
+        if (m_nonplanar) m_cache.push_back(m_nonplanar->process(bufptr));   // RODZ
+        else m_cache.push_back(bufptr);
     }
 
     if (buffer_dynamic)
@@ -5118,6 +5145,10 @@ void GCode::GCodeOutputStream::write_format(const char* format, ...)
 
 void GCode::GCodeOutputStream::writeCache()
 {
+    if (m_nonplanar) {      // RODZ: anything held back from an unfinished last line
+        std::string rest = m_nonplanar->flush();
+        if (!rest.empty()) m_cache.push_back(rest);
+    }
     if (m_insertPos != -1 && m_commentPos != -1) {
         for (int i = 0; i < m_insertPos; ++i) {
             fwrite(m_cache[i].c_str(), 1, m_cache[i].size(), this->f);

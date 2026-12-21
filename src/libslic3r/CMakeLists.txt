@@ -229,6 +229,8 @@ set(lisbslic3r_sources
     ModelArrange.cpp
     MultiMaterialSegmentation.cpp
     MultiMaterialSegmentation.hpp
+    NonPlanar.cpp
+    NonPlanar.hpp
     Measure.hpp
     Measure.cpp
     MeasureUtils.hpp

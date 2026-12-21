@@ -3735,6 +3735,48 @@ void PrintConfigDef::init_fff_params()
     def->max = 90.;
     def->set_default_value(new ConfigOptionFloat(55.));
 
+    // RODZ: non-planar top surfaces
+    def = this->add("nonplanar_top", coBool);
+    def->label = L("Non-planar top surfaces");
+    def->category = L("Quality");
+    def->tooltip = L("RODZ: bend the top layers so they follow the curved top of the model. The nozzle moves up and down "
+                     "within each layer, which gives smooth curved tops instead of stair steps. Only the top part bends; "
+                     "everything below the blend depth prints flat as normal.");
+    def->mode = comSimple;
+    def->set_default_value(new ConfigOptionBool(false));
+
+    def = this->add("nonplanar_max_angle", coFloat);
+    def->label = L("Non-planar - Maximum slope");
+    def->category = L("Quality");
+    def->tooltip = L("Steepest slope a bent layer may have. Steeper parts of the top keep small steps. "
+                     "Keep this low enough that the side of the nozzle and the print head can't rub the print.");
+    def->sidetext = L("°");
+    def->mode = comSimple;
+    def->min = 1.;
+    def->max = 45.;
+    def->set_default_value(new ConfigOptionFloat(15.));
+
+    def = this->add("nonplanar_max_height", coFloat);
+    def->label = L("Non-planar - Maximum height change");
+    def->category = L("Quality");
+    def->tooltip = L("Most a single layer may rise and fall. Measure from the nozzle tip up to the lowest other part "
+                     "of the print head (usually the fan duct) and use no more than about two thirds of that.");
+    def->sidetext = L("mm");
+    def->mode = comSimple;
+    def->min = 0.2;
+    def->max = 10.;
+    def->set_default_value(new ConfigOptionFloat(2.));
+
+    def = this->add("nonplanar_blend_depth", coFloat);
+    def->label = L("Non-planar - Blend depth");
+    def->category = L("Quality");
+    def->tooltip = L("How far below the bent part the bending fades out to flat layers. Bigger gives more even layer heights.");
+    def->sidetext = L("mm");
+    def->mode = comAdvanced;
+    def->min = 1.;
+    def->max = 50.;
+    def->set_default_value(new ConfigOptionFloat(6.));
+
     def = this->add("make_overhang_printable_hole_size", coFloat);
     def->label = L("Make overhangs printable - Hole area");
     def->category = L("Quality");

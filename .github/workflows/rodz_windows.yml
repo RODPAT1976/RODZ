@@ -1,0 +1,72 @@
+# RODZ: builds the Windows app (portable folder) on GitHub's build machines.
+# The first run also builds Orca's libraries (1-3 hours); after that they come from the cache.
+name: Build RODZ for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rodz-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore cached libraries
+        id: deps-cache
+        uses: actions/cache@v4
+        with:
+          path: deps/build/Orca-Flashforge_dep
+          key: rodz-deps-win64-${{ hashFiles('deps/**') }}
+
+      - name: Build libraries (first run only)
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        shell: cmd
+        run: .\build_release_vs2022.bat deps
+
+      - name: Build RODZ
+        shell: cmd
+        run: .\build_release_vs2022.bat slicer
+
+      - name: Show what was built
+        shell: pwsh
+        run: Get-ChildItem build/Orca-Flashforge | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Pack portable zip
+        shell: pwsh
+        run: |
+          $sha = "${{ github.sha }}".Substring(0,7)
+          Rename-Item build/Orca-Flashforge RODZ
+          Compress-Archive -Path build/RODZ -DestinationPath "build/RODZ_Windows_portable_$sha.zip"
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: RODZ_Windows_portable
+          path: build/RODZ_Windows_portable_*.zip
+          retention-days: 30
+
+      - name: Publish as a release download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rodz-latest
+          name: RODZ for Windows (latest build)
+          prerelease: true
+          files: build/RODZ_Windows_portable_*.zip
+          body: |
+            Portable Windows build of RODZ, built from commit ${{ github.sha }}.
+            Unzip it anywhere and run RODZ.exe. Settings are kept in %APPDATA%\RODZ, separate from Flash Studio.

@@ -2,6 +2,7 @@
 #define slic3r_GCode_hpp_
 
 #include "libslic3r.h"
+#include "NonPlanar.hpp"
 #include "ExPolygon.hpp"
 #include "GCodeWriter.hpp"
 #include "Layer.hpp"
@@ -303,12 +304,16 @@ private:
         void setInsertPos() { m_insertPos = m_cache.size(); }
         void setCommentPos() { m_commentPos = m_cache.size(); }
         void writeCache();
+        // RODZ: bend the flat G-code of non-planar objects as it is written.
+        void set_nonplanar(std::unique_ptr<NonPlanarGCodeFilter> filter) { m_nonplanar = std::move(filter); }
+        const NonPlanarGCodeFilter *nonplanar() const { return m_nonplanar.get(); }
 
     private:
         FILE *f = nullptr;
         GCodeProcessor &m_processor;
         std::vector<std::string> m_cache;
         int m_insertPos, m_commentPos;
+        std::unique_ptr<NonPlanarGCodeFilter> m_nonplanar;
     };
     void            _do_export(Print &print, GCodeOutputStream &file, ThumbnailsGeneratorCallback thumbnail_cb);
 

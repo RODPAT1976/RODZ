@@ -17,6 +17,7 @@
 #include "GCode/ThumbnailData.hpp"
 #include "GCode/GCodeProcessor.hpp"
 #include "MultiMaterialSegmentation.hpp"
+#include "NonPlanar.hpp"
 #include "libslic3r.h"
 
 #include <Eigen/Geometry>
@@ -312,6 +313,8 @@ public:
         { Transform3d t = this->trafo(); t.pretranslate(Vec3d(- unscale<double>(m_center_offset.x()), - unscale<double>(m_center_offset.y()), 0)); return t; }
     const PrintInstances&        instances() const      { return m_instances; }
     PrintInstances &instances() { return m_instances; }
+    // RODZ: layer field for non-planar top surfaces, or nullptr when the object prints flat.
+    std::shared_ptr<const NonPlanarField> nonplanar_field() const { return m_nonplanar; }
 
     // Whoever will get a non-const pointer to PrintObject will be able to modify its layers.
     LayerPtrs&                   layers()               { return m_layers; }
@@ -524,6 +527,7 @@ private:
     PrintObjectRegions                     *m_shared_regions { nullptr };
 
     SlicingParameters                       m_slicing_params;
+    std::shared_ptr<const NonPlanarField>   m_nonplanar;
     LayerPtrs                               m_layers;
     SupportLayerPtrs                        m_support_layers;
     // BBS

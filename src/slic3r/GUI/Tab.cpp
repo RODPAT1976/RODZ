@@ -2096,6 +2096,12 @@ void TabPrint::build()
         optgroup->append_single_option_line("overhang_reverse_internal_only");
         optgroup->append_single_option_line("overhang_reverse_threshold");
 
+        optgroup = page->new_optgroup(L("Non-planar top (RODZ)"), L"param_overhang");
+        optgroup->append_single_option_line("nonplanar_top");
+        optgroup->append_single_option_line("nonplanar_max_angle");
+        optgroup->append_single_option_line("nonplanar_max_height");
+        optgroup->append_single_option_line("nonplanar_blend_depth");
+
     page = add_options_page(L("Strength"), "custom-gcode_strength"); // ORCA: icon only visible on placeholders
         optgroup = page->new_optgroup(L("Walls"), L"param_wall");
         optgroup->append_single_option_line("wall_loops");

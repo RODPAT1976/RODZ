@@ -1,0 +1,19 @@
+{
+    "type": "filament",
+    "name": "RODZ PETG @FF AD5X",
+    "inherits": "Flashforge PETG Pro @FF AD5X",
+    "from": "system",
+    "instantiation": "true",
+    "filament_settings_id": [
+        "RODZ PETG @FF AD5X"
+    ],
+    "compatible_printers": [
+        "Flashforge AD5X 0.4 nozzle"
+    ],
+    "textured_plate_temp": [
+        "75"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "75"
+    ]
+}

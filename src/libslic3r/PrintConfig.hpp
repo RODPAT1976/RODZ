@@ -873,6 +873,11 @@ PRINT_CONFIG_CLASS_DEFINE(
     // Orca
     ((ConfigOptionFloat,              make_overhang_printable_angle))
     ((ConfigOptionFloat,              make_overhang_printable_hole_size))
+    // RODZ: non-planar top surfaces
+    ((ConfigOptionBool,               nonplanar_top))
+    ((ConfigOptionFloat,              nonplanar_max_angle))
+    ((ConfigOptionFloat,              nonplanar_max_height))
+    ((ConfigOptionFloat,              nonplanar_blend_depth))
     ((ConfigOptionFloat,              tree_support_branch_distance_organic))
     ((ConfigOptionPercent,            tree_support_top_rate))
     ((ConfigOptionFloat,              tree_support_branch_diameter_organic))

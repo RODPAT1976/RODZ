@@ -147,7 +147,7 @@ library_handle_t FlashNetworkIntfc::loadLibrary(const char *libraryPath)
 #ifdef _WIN32
     std::vector<wchar_t> wpath(256, 0);
     ::MultiByteToWideChar(CP_UTF8, NULL, libraryPath, (int)strlen(libraryPath), wpath.data(), (int)wpath.size());
-    library_handle_t handle = LoadLibraryW(wpath.data());
+    library_handle_t handle = LoadLibraryExW(wpath.data(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH); // RODZ: may live in the Flash Studio folder
     if (handle == INVALID_LIBRARY_HANDLE) {
         printf("load network module error: %x\n", GetLastError());
     }

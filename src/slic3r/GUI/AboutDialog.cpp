@@ -226,17 +226,17 @@ void AboutDialog::onPaint(wxPaintEvent &evt)
     wxPaintDC dc(this);
     dc.DrawBitmap(m_backgorundBmp.bmp(), 0, 0);
     
-    wxString str1 = _L("Tailor-Make Everyone's World");
+    wxString str1 = _L("RODZ Slicer with non-planar tops");
     dc.SetFont(::Label::Body_12);
     dc.SetTextForeground("#7a7a7a");
     dc.DrawText(str1, FromDIP(600) - dc.GetTextExtent(str1).x / 2, FromDIP(145));
 
-    wxString verStr = wxString("V") + Orca_Flashforge_VERSION;
+    wxString verStr = wxString("RODZ 1.0  ·  Flash Studio V") + Orca_Flashforge_VERSION;
     dc.SetFont(::Label::Body_14);
     dc.SetTextForeground("#7a7a7a");
     dc.DrawText(verStr, FromDIP(600) - dc.GetTextExtent(verStr).x / 2, FromDIP(168));
 
-    wxString str2 = _L("Based On OrcaSlicer");
+    wxString str2 = _L("Based on Orca-Flashforge and OrcaSlicer (AGPL-3.0)");
     dc.SetFont(::Label::Body_12);
     dc.SetTextForeground("#bababa");
     dc.DrawText(str2, FromDIP(600) - dc.GetTextExtent(str2).x / 2, FromDIP(358));

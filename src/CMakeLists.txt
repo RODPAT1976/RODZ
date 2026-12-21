@@ -113,7 +113,7 @@ if(ORCA_TOOLS)
 endif()
 
 # Create a slic3r executable
-set(MACOSX_BUNDLE_BUNDLE_NAME "Flash Studio" CACHE STRING "MacOS Bundle Name" FORCE)
+set(MACOSX_BUNDLE_BUNDLE_NAME "RODZ" CACHE STRING "MacOS Bundle Name" FORCE)
 set(MACOSX_BUNDLE_COPYRIGHT "Copyright(C) 2022-2023 FlashForge All Rights Reserved")
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/platform/msw/Orca-Flashforge.rc.in ${CMAKE_CURRENT_BINARY_DIR}/Orca-Flashforge.rc @ONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/platform/msw/Orca-Flashforge.manifest.in ${CMAKE_CURRENT_BINARY_DIR}/Orca-Flashforge.manifest @ONLY)
@@ -128,9 +128,9 @@ else ()
     )
     set_target_properties(Orca-Flashforge PROPERTIES
         MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_BUNDLE_NAME "Flash Studio"
-        OUTPUT_NAME "Flash Studio" 
-        BUNDLE_OUTPUT_NAME "Flash Studio" 
+        MACOSX_BUNDLE_BUNDLE_NAME "RODZ"
+        OUTPUT_NAME "RODZ" 
+        BUNDLE_OUTPUT_NAME "RODZ" 
     )
 endif ()
 
@@ -140,11 +140,10 @@ if (MINGW)
 endif (MINGW)
 
 if (NOT WIN32 AND NOT APPLE)
-    set_target_properties(Orca-Flashforge PROPERTIES OUTPUT_NAME "Flash Studio")
-    set(SLIC3R_APP_CMD "flash studio")
+    set_target_properties(Orca-Flashforge PROPERTIES OUTPUT_NAME "RODZ")
+    set(SLIC3R_APP_CMD "rodz")
     add_custom_command(TARGET Orca-Flashforge POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "FlashStudio" "Flash Studio"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "FlashStudio" "flash studio"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "RODZ" "rodz"
         WORKING_DIRECTORY "$<TARGET_FILE_DIR:Orca-Flashforge>"
         VERBATIM)
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/platform/unix/BuildLinuxImage.sh.in ${CMAKE_CURRENT_BINARY_DIR}/BuildLinuxImage.sh @ONLY)
@@ -199,7 +198,7 @@ if (WIN32)
     endif()
     target_compile_definitions(Orca-Flashforge_app_gui PRIVATE -DSLIC3R_WRAPPER_NOCONSOLE)
     add_dependencies(Orca-Flashforge_app_gui Orca-Flashforge)
-    set_target_properties(Orca-Flashforge_app_gui PROPERTIES OUTPUT_NAME "flash studio")
+    set_target_properties(Orca-Flashforge_app_gui PROPERTIES OUTPUT_NAME "RODZ")
     target_link_libraries(Orca-Flashforge_app_gui PRIVATE boost_headeronly)
 endif ()
 
