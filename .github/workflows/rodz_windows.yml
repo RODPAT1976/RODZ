@@ -63,10 +63,10 @@ jobs:
         if: steps.deps-cache.outputs.cache-hit != 'true'
         shell: cmd
         run: |
-          .\build_release_vs2022.bat deps
+          call .\build_release_vs2022.bat deps
           if not exist deps\build\Orca-Flashforge_dep\usr\local\lib\cmake\occt (
             echo First pass incomplete, retrying missing libraries...
-            .\build_release_vs2022.bat deps
+            call .\build_release_vs2022.bat deps
           )
           if not exist deps\build\Orca-Flashforge_dep\usr\local\lib\cmake\occt (
             echo ERROR: libraries did not build
