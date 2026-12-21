@@ -28,7 +28,7 @@ jobs:
 
       - name: Restore cached libraries
         id: deps-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: deps/build/Orca-Flashforge_dep
           key: rodz-deps-win64-${{ hashFiles('deps/**') }}
@@ -72,6 +72,25 @@ jobs:
             echo ERROR: libraries did not build
             exit /b 1
           )
+
+      - name: Make sure wxWidgets (window library) is built
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          if not exist deps\build\Orca-Flashforge_dep\usr\local\include\wx-* (
+            echo wxWidgets missing, building it explicitly
+            cd deps\build
+            cmake --build . --config Release --target dep_wxWidgets -- -m
+          )
+          dir deps\build\Orca-Flashforge_dep\usr\local\include
+          dir deps\build\Orca-Flashforge_dep\usr\local\lib | findstr /i wx
+
+      - name: Save libraries to cache now
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: deps/build/Orca-Flashforge_dep
+          key: ${{ steps.deps-cache.outputs.cache-primary-key }}
 
       - name: Build RODZ
         shell: cmd
