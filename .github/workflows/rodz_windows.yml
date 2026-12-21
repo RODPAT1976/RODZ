@@ -33,10 +33,45 @@ jobs:
           path: deps/build/Orca-Flashforge_dep
           key: rodz-deps-win64-${{ hashFiles('deps/**') }}
 
+      - name: Pre-download FreeType (the default mirror is unreliable)
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $dir = "deps/DL_CACHE/FREETYPE"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $out = "$dir/freetype-2.12.1.tar.gz"
+          $want = "efe71fd4b8246f1b0b1b9bfca13cfff1c9ad85930340c27df469733bbb620938"
+          $urls = @(
+            "https://download.savannah.gnu.org/releases/freetype/freetype-2.12.1.tar.gz",
+            "https://downloads.sourceforge.net/project/freetype/freetype2/2.12.1/freetype-2.12.1.tar.gz",
+            "https://sourceforge.net/projects/freetype/files/freetype2/2.12.1/freetype-2.12.1.tar.gz/download"
+          )
+          foreach ($u in $urls) {
+            foreach ($try in 1..3) {
+              try {
+                Invoke-WebRequest -Uri $u -OutFile $out -TimeoutSec 120 -UserAgent "Mozilla/5.0"
+                $got = (Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
+                if ($got -eq $want) { Write-Host "FreeType OK from $u"; exit 0 }
+                Write-Host "Hash mismatch from $u ($got)"
+              } catch { Write-Host "Failed $u : $_" }
+            }
+          }
+          Write-Host "Could not pre-download FreeType; falling back to the build's own download"
+          Remove-Item $out -ErrorAction SilentlyContinue
+
       - name: Build libraries (first run only)
         if: steps.deps-cache.outputs.cache-hit != 'true'
         shell: cmd
-        run: .\build_release_vs2022.bat deps
+        run: |
+          .\build_release_vs2022.bat deps
+          if not exist deps\build\Orca-Flashforge_dep\usr\local\lib\cmake\occt (
+            echo First pass incomplete, retrying missing libraries...
+            .\build_release_vs2022.bat deps
+          )
+          if not exist deps\build\Orca-Flashforge_dep\usr\local\lib\cmake\occt (
+            echo ERROR: libraries did not build
+            exit /b 1
+          )
 
       - name: Build RODZ
         shell: cmd
