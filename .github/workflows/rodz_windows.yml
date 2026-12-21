@@ -73,8 +73,14 @@ jobs:
             exit /b 1
           )
 
-      - name: Make sure wxWidgets (window library) is built
+      - name: Save libraries to cache now
         if: steps.deps-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: deps/build/Orca-Flashforge_dep
+          key: ${{ steps.deps-cache.outputs.cache-primary-key }}
+
+      - name: Make sure wxWidgets (window library) is built
         shell: cmd
         run: |
           if not exist deps\build\Orca-Flashforge_dep\usr\local\include\wx-* (
@@ -84,13 +90,6 @@ jobs:
           )
           dir deps\build\Orca-Flashforge_dep\usr\local\include
           dir deps\build\Orca-Flashforge_dep\usr\local\lib | findstr /i wx
-
-      - name: Save libraries to cache now
-        if: steps.deps-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: deps/build/Orca-Flashforge_dep
-          key: ${{ steps.deps-cache.outputs.cache-primary-key }}
 
       - name: Build RODZ
         shell: cmd
