@@ -87,7 +87,7 @@ jobs:
             echo wxWidgets missing, building it explicitly
             if not exist deps\build mkdir deps\build
             cd deps\build
-            cmake ../ -G "Visual Studio 17 2022" -A x64 -DDESTDIR="%CD%/Orca-Flashforge_dep" -DCMAKE_BUILD_TYPE=Release -DDEP_DEBUG=OFF -DORCA_INCLUDE_DEBUG_INFO=OFF
+            cmake ../ -G "Visual Studio 17 2022" -A x64 -DDESTDIR="%GITHUB_WORKSPACE%\deps\build\Orca-Flashforge_dep" -DCMAKE_BUILD_TYPE=Release -DDEP_DEBUG=OFF -DORCA_INCLUDE_DEBUG_INFO=OFF
             cmake --build . --config Release --target dep_wxWidgets -- -m
           )
           dir deps\build\Orca-Flashforge_dep\usr\local\include
