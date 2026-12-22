@@ -2011,7 +2011,7 @@ void GUI_App::init_flashnetwork()
     std::string flashNetworkDllPath = appPathWithSep + "FlashNetwork.dll";
     // RODZ: the FlashForge network module is closed source and not part of RODZ. If it isn't next to RODZ,
     // use the copy installed with Flash Studio / Orca-Flashforge so Wi-Fi sending can still work.
-    if (!boost::filesystem::exists(boost::filesystem::u8path(flashNetworkDllPath))) {
+    if (!wxFileName::FileExists(wxString::FromUTF8(flashNetworkDllPath))) {
         std::vector<std::string> roots;
         for (const char *env : { "ProgramW6432", "ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA" })
             if (const char *v = std::getenv(env)) roots.emplace_back(v);
@@ -2019,7 +2019,7 @@ void GUI_App::init_flashnetwork()
         for (const std::string &root : roots) {
             for (const char *dir : { "Flash Studio", "FlashStudio", "Orca-Flashforge", "Flashforge\\Flash Studio", "Programs\\Flash Studio" }) {
                 std::string candidate = root + "\\" + dir + "\\FlashNetwork.dll";
-                if (boost::filesystem::exists(boost::filesystem::u8path(candidate))) {
+                if (wxFileName::FileExists(wxString::FromUTF8(candidate))) {
                     BOOST_LOG_TRIVIAL(info) << "RODZ: using FlashForge network module from " << candidate;
                     flashNetworkDllPath = candidate;
                     found = true;
