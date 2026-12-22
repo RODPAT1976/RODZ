@@ -1,5 +1,7 @@
 #include "FlashNetworkIntfc.h"
 #include <vector>
+#include <cstring>
+#include <boost/log/trivial.hpp>
 
 #ifdef _WIN32
 #include <Windows.h>
@@ -130,7 +132,12 @@ FlashNetworkIntfc::FlashNetworkIntfc(const char *libraryPath, const char *server
     INIT_FUNC_PTR(freeSyncOnlineInfo, fnet_freeSyncOnlineInfo);
     INIT_FUNC_PTR(allocString, fnet_allocString);
     INIT_FUNC_PTR(freeString, fnet_freeString);
-    if (initlize(serverSettingsPath, &logSettings) == FNET_OK && strcmp(getVersion(), "3.0.0") == 0) {
+    // RODZ: accept any 3.x module (a newer Flash Studio ships a newer module) and log what we got.
+    int initRet = initlize(serverSettingsPath, &logSettings);
+    const char *modVersion = getVersion();
+    BOOST_LOG_TRIVIAL(info) << "RODZ: FlashNetwork init result " << initRet << ", module version "
+                            << (modVersion ? modVersion : "(null)") << ", settings " << serverSettingsPath;
+    if (initRet == FNET_OK && modVersion != nullptr && strncmp(modVersion, "3.", 2) == 0) {
         m_isOk = true;
     }
 }

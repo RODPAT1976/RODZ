@@ -59,6 +59,20 @@ bool MultiComMgr::initalize(const std::string &dllPath, const std::string &dataD
 #else
     std::string serverSettingsPath = (appPathWithSep + "resources/data/FLASHNETWORK7.DAT").ToUTF8().data();
 #endif
+    // RODZ: the network module may come from a newer Flash Studio, which ships a newer settings file
+    // (FLASHNETWORK9.DAT etc.). Prefer the one beside the module, newest first, then RODZ's own.
+    {
+        wxFileName dllName(wxString::FromUTF8(dllPath));
+        wxString dllDirSep = dllName.GetPathWithSep();
+        for (int n = 12; n >= 7; --n) {
+            wxString cand = dllDirSep + wxString::Format("resources/data/FLASHNETWORK%d.DAT", n);
+            if (wxFileName::FileExists(cand)) {
+                serverSettingsPath = cand.ToUTF8().data();
+                break;
+            }
+        }
+        BOOST_LOG_TRIVIAL(info) << "RODZ: network settings file: " << serverSettingsPath;
+    }
     m_networkIntfc.reset(new fnet::FlashNetworkIntfc(
         dllPath.c_str(), serverSettingsPath.c_str(), logSettings));
     if (!m_networkIntfc->isOk()) {

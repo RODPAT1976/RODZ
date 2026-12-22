@@ -2017,7 +2017,7 @@ void GUI_App::init_flashnetwork()
             if (const char *v = std::getenv(env)) roots.emplace_back(v);
         bool found = false;
         for (const std::string &root : roots) {
-            for (const char *dir : { "Flash Studio", "FlashStudio", "Orca-Flashforge", "Flashforge\\Flash Studio", "Programs\\Flash Studio" }) {
+            for (const char *dir : { "Flashforge\\Orca-Flashforge", "Flashforge\\Flash Studio", "Flash Studio", "FlashStudio", "Orca-Flashforge", "Programs\\Flash Studio", "Programs\\Orca-Flashforge" }) {
                 std::string candidate = root + "\\" + dir + "\\FlashNetwork.dll";
                 if (wxFileName::FileExists(wxString::FromUTF8(candidate))) {
                     BOOST_LOG_TRIVIAL(info) << "RODZ: using FlashForge network module from " << candidate;
@@ -5203,6 +5203,8 @@ Semver get_version(const std::string& str, const std::regex& regexp) {
 
 void GUI_App::check_new_version_sf(bool by_user, bool use_uid)
 {
+    // RODZ: updates come from the RODZ releases page, not from Flash Studio's update server.
+    if (!by_user) return;
     if (mainframe == nullptr || mainframe->is_shutdown()) {
         return;
     }
